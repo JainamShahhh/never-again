@@ -111,7 +111,17 @@ modules:
         - check-change-risk
         - find-related-incidents
         - add-guard-checks
+  jira:issuePanel:
+    - key: never-again-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Never Again
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
+    - key: panel-resolver
+      handler: resolvers.handler
     - key: check-change-risk-fn
       handler: actions.checkChangeRisk
     - key: find-incidents-fn
@@ -122,6 +132,9 @@ modules:
       handler: actions.setupDemo
     - key: graph-echo-fn
       handler: twg.graphEcho
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
 permissions:
   scopes:
     - 'read:graph:user:atlassian'
