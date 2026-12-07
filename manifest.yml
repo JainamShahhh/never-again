@@ -119,7 +119,12 @@ modules:
       render: native
       title: Never Again
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  webtrigger:
+    - key: dev-selftest
+      function: selftest-fn
   function:
+    - key: selftest-fn
+      handler: selftest.run
     - key: panel-resolver
       handler: resolvers.handler
     - key: check-change-risk-fn

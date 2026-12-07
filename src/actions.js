@@ -1,4 +1,5 @@
 import api, { route } from '@forge/api';
+import { client } from './actor.js';
 import { buildIndex, matchChange } from './engine/match.js';
 import { loadPostmortems } from './corpus.js';
 import demo from './demo-data.js';
@@ -25,7 +26,7 @@ function adfToText(node) {
 }
 
 async function readIssue(issueKey) {
-  const res = await api.asUser().requestJira(
+  const res = await client().requestJira(
     route`/rest/api/3/issue/${issueKey}?fields=summary,description,components,labels`
   );
   if (!res.ok) throw new Error(`Could not read ${issueKey} (HTTP ${res.status})`);
@@ -94,11 +95,11 @@ export async function addGuardChecks(payload) {
       })) }
     ]
   };
-  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${key}/comment`, {
+  const res = await client().requestJira(route`/rest/api/3/issue/${key}/comment`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body })
   });
   if (!res.ok) return `Could not add guard checks to ${key} (HTTP ${res.status}).`;
-  await api.asUser().requestJira(route`/rest/api/3/issue/${key}`, {
+  await client().requestJira(route`/rest/api/3/issue/${key}`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ update: { labels: [{ add: 'never-again-guarded' }] } })
   });

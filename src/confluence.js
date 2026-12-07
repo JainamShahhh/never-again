@@ -1,4 +1,5 @@
 import api, { route } from '@forge/api';
+import { client } from './actor.js';
 
 export const SPACE_KEY = 'NEVERAGAIN';
 export const LABEL = 'never-again-postmortem';
@@ -7,7 +8,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const unesc = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 
 async function conf(path, init) {
-  const res = await api.asUser().requestConfluence(path, init);
+  const res = await client().requestConfluence(path, init);
   const text = await res.text();
   return { ok: res.ok, status: res.status, json: text ? JSON.parse(text) : null };
 }
