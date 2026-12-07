@@ -40,3 +40,12 @@ console.log(fmt(best));
 // 2) Report held-out test with the dev-chosen threshold.
 console.log(fmt(evaluate('test', best.threshold)));
 if (process.argv.includes('--verbose')) { console.log('--- test detail'); evaluate('test', best.threshold, true); }
+
+// 3) Blind set: written by someone who never saw the matching rules. Same dev-chosen threshold, no retuning.
+const bi = process.argv.indexOf('--blind');
+if (bi > -1) {
+  const blind = JSON.parse(readFileSync(process.argv[bi + 1])).map((c, i) => ({ id: `BL-${String(i + 1).padStart(2, '0')}`, split: 'blind', ...c }));
+  changes.push(...blind);
+  console.log(fmt(evaluate('blind', best.threshold)));
+  console.log('--- blind detail'); evaluate('blind', best.threshold, true);
+}
