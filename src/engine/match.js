@@ -12,7 +12,8 @@ export const CHANGE_TYPES = {
   'cron-schedule': /\bcron|schedul|nightly|runs? at|\bjob to run|renewal job/,
   'timezone-date': /timezone|time zone|local time|server (time|clock)|\butc\b|\bdst\b|daylight|midnight|day boundar|'today'/,
   'feature-flag': /feature flag|\bflag\b|toggle|behind a flag/,
-  'api-contract': /remov\w* .*field|deprecated field|response field|payload|id format|identifier format|uuid|api response|contract/,
+  // Breaking API changes only: removing/renaming fields or changing identifier formats. Additive fields are safe.
+  'api-contract': /(remov|drop|renam|delet)\w* [^.]*field|deprecated field|id format|identifier format|\buuid|breaking|contract/,
   'dependency-upgrade': /upgrad|\bbump|dependenc|major version|librar|package/,
   'dns-cert': /\bdns\b|certificate|\btls\b|\bssl\b|\bdomain\b|issuer/,
   'cache': /cache|redis|\bttl\b|evict/,
@@ -26,9 +27,17 @@ export const CHANGE_TYPES = {
 const STOP = new Set('a an the to of for and or in on at by with from into is are be as it its this that so we our no new use using only all add change update'.split(' '));
 const tokens = (s) => (s || '').toLowerCase().match(/[a-z0-9_]+/g)?.filter(t => t.length > 2 && !STOP.has(t)) || [];
 
+// Drop negated phrases ("no index or mapping changes", "without schema changes") before matching.
+const NEGATION = /\b(no|without|not|never)\b[^.,;:()]*/g;
+
 export function changeTypes(text) {
-  const t = (text || '').toLowerCase();
-  return Object.keys(CHANGE_TYPES).filter(k => CHANGE_TYPES[k].test(t));
+  const t = (text || '').toLowerCase().replace(NEGATION, ' ');
+  let types = Object.keys(CHANGE_TYPES).filter(k => CHANGE_TYPES[k].test(t));
+  // Patch-level dependency bumps are routine; only major/minor upgrades are risky.
+  if (types.includes('dependency-upgrade') && /\bpatch\b/.test(t) && !/\bmajor\b/.test(t)) {
+    types = types.filter(x => x !== 'dependency-upgrade');
+  }
+  return types;
 }
 
 // Build once per corpus: document frequencies for a light TF-IDF similarity.
