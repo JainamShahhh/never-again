@@ -9,7 +9,7 @@ export async function setupDemo() {
   const space = await ensureSpace();
   let created = 0;
   for (let i = 0; i < demo.length; i += 8) { // small parallel batches to stay inside the action time limit
-    const ok = await Promise.all(demo.slice(i, i + 8).map(createPostmortemPage));
+    const ok = await Promise.all(demo.slice(i, i + 8).map(pm => createPostmortemPage(pm, space.id)));
     created += ok.filter(Boolean).length;
   }
   return `Demo workspace ready: Confluence space ${SPACE_KEY} (${space.created ? 'created' : 'already existed'}), ` +

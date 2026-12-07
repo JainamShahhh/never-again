@@ -43,32 +43,40 @@ export function fromStorage(page, baseUrl) {
   };
 }
 
+async function spaceId() {
+  const r = await conf(route`/wiki/api/v2/spaces?keys=${SPACE_KEY}`);
+  if (!r.ok) throw new Error(`Space lookup failed (HTTP ${r.status})`);
+  return r.json.results?.[0]?.id || null;
+}
+
 export async function listPostmortemPages() {
-  const cql = `label = "${LABEL}" and type = page`;
-  const r = await conf(route`/wiki/rest/api/content/search?cql=${cql}&expand=body.storage&limit=100`);
-  if (!r.ok) throw new Error(`Confluence search failed (HTTP ${r.status})`);
+  const id = await spaceId();
+  if (!id) return [];
+  const r = await conf(route`/wiki/api/v2/spaces/${id}/pages?body-format=storage&limit=250`);
+  if (!r.ok) throw new Error(`Listing pages failed (HTTP ${r.status})`);
   const base = r.json._links?.base;
-  return (r.json.results || []).map(p => fromStorage(p, base));
+  return (r.json.results || [])
+    .filter(p => /^PM#\d+:/.test(p.title))
+    .map(p => fromStorage({ ...p, body: { storage: { value: p.body?.storage?.value } } }, base));
 }
 
 export async function ensureSpace() {
-  const got = await conf(route`/wiki/rest/api/space/${SPACE_KEY}`);
-  if (got.ok) return { created: false, key: SPACE_KEY };
+  const existing = await spaceId();
+  if (existing) return { created: false, id: existing };
   const made = await conf(route`/wiki/rest/api/space`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ key: SPACE_KEY, name: 'Never Again: Postmortems (demo)', description: { plain: { value: 'Synthetic postmortems created by the Never Again demo setup.', representation: 'plain' } } })
   });
   if (!made.ok) throw new Error(`Could not create space ${SPACE_KEY} (HTTP ${made.status}): ${JSON.stringify(made.json).slice(0, 200)}`);
-  return { created: true, key: SPACE_KEY };
+  return { created: true, id: await spaceId() };
 }
 
-export async function createPostmortemPage(pm) {
-  const r = await conf(route`/wiki/rest/api/content`, {
+export async function createPostmortemPage(pm, id) {
+  const r = await conf(route`/wiki/api/v2/pages`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      type: 'page', title: `${pm.id}: ${pm.title}`, space: { key: SPACE_KEY },
-      body: { storage: { value: toStorage(pm), representation: 'storage' } },
-      metadata: { labels: [{ prefix: 'global', name: LABEL }] }
+      spaceId: id, status: 'current', title: `${pm.id}: ${pm.title}`,
+      body: { representation: 'storage', value: toStorage(pm) }
     })
   });
   if (!r.ok && r.status !== 400) throw new Error(`Could not create page for ${pm.id} (HTTP ${r.status})`);
