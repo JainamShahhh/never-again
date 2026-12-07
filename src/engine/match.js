@@ -29,7 +29,7 @@ const STOP = new Set('a an the to of for and or in on at by with from into is ar
 const tokens = (s) => (s || '').toLowerCase().match(/[a-z0-9_]+/g)?.filter(t => t.length > 2 && !STOP.has(t)) || [];
 
 // Drop negated phrases ("no index or mapping changes", "without schema changes") before matching.
-const NEGATION = /\b(no|without|not|never)\b[^.,;:()]*/g;
+const NEGATION = /\b(no|without|not|never)\b(?! null)[^.,;:()]*/g; // but keep the SQL term "NOT NULL"
 // Drop whole clauses that say something stays the same ("schedule and timezone are unchanged").
 const UNCHANGED = /\b(unchanged|untouched|not (being )?(changed|touched|modified)|stays? the same|remains? the same|as before|left alone|no changes? to)\b/;
 const keepChangedClauses = (t) => t.split(/[.;:]|, and |\bbut\b/).filter(c => !UNCHANGED.test(c)).join('. ');

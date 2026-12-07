@@ -34,3 +34,17 @@ Blind set 1 (no longer blind) now scores 5/5 risky caught and 5/5 safe left alon
 | Safe changes left alone | **0/6** |
 
 Every safe change in this set touched a risky area but explicitly said the risky part was unchanged ("schedule and timezone are unchanged", "retry counts and timeouts are unchanged"). Keyword rules can't read that. This is the limit of a rules-only engine.
+
+## Blind set 3 (2026-12-07): fresh author; engine alone vs engine + agent verification
+
+Two changes went in before this set was written: clause-level handling of "unchanged/untouched" and a stricter flag rule. Matches now also carry `incidentTrigger`, so the calling agent (Rovo, Claude Code) can verify them.
+The verifier was a separate model given only the changes and the candidates, never the answers. That simulates what Rovo or an MCP client does with our output.
+
+| | Risky caught | Safe left alone |
+|---|---|---|
+| Engine only | 5/6 | 2/6 |
+| Engine + agent verification | 5/6 | **6/6** |
+
+- The one miss ("Adds a NOT NULL constraint... single online ALTER") was a bug, not a scoring miss: the negation handling also deleted the SQL term "NOT NULL". We fixed that bug only; after the fix the engine returns PM#101 and PM#113 for it. This number is post-hoc, so it's reported separately.
+- The verifier kept exactly the right incident for every risky change it received and dropped every false alarm.
+- Raw verifier output: `eval/blind3_verifier_kept.json`.
