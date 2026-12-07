@@ -14,6 +14,14 @@ async function conf(path, init) {
 }
 
 /** Postmortem -> Confluence storage format, with a small fact table we can parse back. */
+export const RUNBOOKS = {
+  'Runbook: Safe schema migrations': ['schema-migration', 'rollout-deploy'],
+  'Runbook: Retries, timeouts and backoff': ['retry-timeout'],
+  'Runbook: Secret, key and certificate rotation': ['secrets-rotation', 'auth-token', 'dns-cert'],
+  'Runbook: Cache changes on critical data': ['cache']
+};
+export const runbookFor = (pm) => Object.keys(RUNBOOKS).find(t => pm.tags.some(tag => RUNBOOKS[t].includes(tag)));
+
 export function toStorage(pm) {
   const row = (k, v) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`;
   return [
@@ -21,7 +29,8 @@ export function toStorage(pm) {
     `<table><tbody>${row('Incident ID', pm.id)}${row('Date', pm.date)}${row('Services', pm.services.join(', '))}${row('Change type', pm.tags.join(', '))}</tbody></table>`,
     `<h2>What changed</h2><p>${esc(pm.trigger)}</p>`,
     `<h2>Root cause</h2><p>${esc(pm.rootCause)}</p>`,
-    `<h2>Lessons</h2><ul>${pm.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`
+    `<h2>Lessons</h2><ul>${pm.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`,
+    runbookFor(pm) ? `<h2>Runbook</h2><p><ac:link><ri:page ri:content-title="${esc(runbookFor(pm))}" /></ac:link></p>` : ''
   ].join('');
 }
 
@@ -33,6 +42,7 @@ export function fromStorage(page, baseUrl) {
   const list = (s) => [...s.matchAll(/<li>(.*?)<\/li>/gs)].map(m => unesc(m[1]));
   return {
     id: cell('Incident ID') || `PAGE#${page.id}`,
+    pageId: page.id,
     title: page.title.replace(/^PM#\d+:\s*/, ''),
     date: cell('Date'),
     services: cell('Services').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
@@ -72,14 +82,24 @@ export async function ensureSpace() {
   return { created: true, id: await spaceId() };
 }
 
-export async function createPostmortemPage(pm, id) {
+/** Create a page, or update it in place if a page with that title already exists. */
+export async function upsertPage(spaceId, title, storage) {
   const r = await conf(route`/wiki/api/v2/pages`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      spaceId: id, status: 'current', title: `${pm.id}: ${pm.title}`,
-      body: { representation: 'storage', value: toStorage(pm) }
-    })
+    body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: storage } })
   });
-  if (!r.ok && r.status !== 400) throw new Error(`Could not create page for ${pm.id} (HTTP ${r.status})`);
-  return r.ok; // 400 usually means a page with that title already exists
+  if (r.ok) return 'created';
+  const found = await conf(route`/wiki/api/v2/spaces/${spaceId}/pages?title=${title}`);
+  const page = found.json?.results?.[0];
+  if (!page) throw new Error(`Could not create or find page "${title}" (HTTP ${r.status})`);
+  const u = await conf(route`/wiki/api/v2/pages/${page.id}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: page.id, status: 'current', title, body: { representation: 'storage', value: storage }, version: { number: page.version.number + 1, message: 'Never Again demo setup' } })
+  });
+  if (!u.ok) throw new Error(`Could not update page "${title}" (HTTP ${u.status})`);
+  return 'updated';
+}
+
+export async function createPostmortemPage(pm, id) {
+  return upsertPage(id, `${pm.id}: ${pm.title}`, toStorage(pm));
 }

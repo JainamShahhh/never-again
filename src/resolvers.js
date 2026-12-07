@@ -5,7 +5,7 @@ const resolver = new Resolver();
 
 resolver.define('check', async ({ context }) => {
   const issueKey = context.extension?.issue?.key;
-  return JSON.parse(await checkChangeRisk({ issueKey }));
+  return JSON.parse(await checkChangeRisk({ issueKey, cloudId: context.cloudId }));
 });
 
 resolver.define('guard', async ({ payload, context }) => {

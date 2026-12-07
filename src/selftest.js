@@ -1,16 +1,18 @@
 // DEV ONLY: end-to-end self-test behind a web trigger. Remove before submission.
 import { route } from '@forge/api';
 import { client, useAppActor } from './actor.js';
-import { checkChangeRisk, addGuardChecks } from './actions.js';
+import { checkChangeRisk, addGuardChecks, setupDemo } from './actions.js';
 
 const out = (code, body) => ({ statusCode: code, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(body, null, 2) });
 
-export async function run(request) {
+export async function run(request, context) {
   useAppActor(true);
   const steps = [];
   try {
     const q = request?.queryParameters || {};
     const mode = q.mode?.[0] || 'full';
+    const cloudId = String(context?.installContext || '').split('/').pop();
+    if (mode === 'setup') { steps.push({ step: 'setup-demo', message: await setupDemo() }); return out(200, { ok: true, steps }); }
 
     // 1) Find a software project to put the test ticket in.
     const pr = await client().requestJira(route`/rest/api/3/project/search?typeKey=software&maxResults=5`);
@@ -39,8 +41,8 @@ export async function run(request) {
     }
 
     // 3) Same call the panel makes.
-    const risk = JSON.parse(await checkChangeRisk({ issueKey }));
-    steps.push({ step: 'check-change-risk', issueKey, types: risk.types, matches: risk.matches.map(m => ({ id: m.id, score: m.score, url: m.url })), quiet: risk.quiet });
+    const risk = JSON.parse(await checkChangeRisk({ issueKey, cloudId }));
+    steps.push({ step: 'check-change-risk', issueKey, types: risk.types, matches: risk.matches.map(m => ({ id: m.id, score: m.score, url: m.url, people: m.people, runbooks: m.runbooks })), quiet: risk.quiet });
 
     // 4) Same call the "Add guard checks" button makes.
     if (!risk.quiet && mode !== 'nocheck') {

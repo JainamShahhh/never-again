@@ -3,18 +3,59 @@ import { client } from './actor.js';
 import { buildIndex, matchChange } from './engine/match.js';
 import { loadPostmortems } from './corpus.js';
 import demo from './demo-data.js';
-import { ensureSpace, createPostmortemPage, SPACE_KEY } from './confluence.js';
+import { ensureSpace, createPostmortemPage, upsertPage, SPACE_KEY } from './confluence.js';
+import { incidentContext } from './graph.js';
 
-/** Rovo action: create the demo postmortem space and pages so anyone can try the app. */
+const RUNBOOK_BODY = {
+  'Runbook: Safe schema migrations': 'Add nullable columns first, backfill in batches, then add constraints. Set lock_timeout. Keep every schema change backward compatible for one full deploy cycle.',
+  'Runbook: Retries, timeouts and backoff': 'Exponential backoff with jitter, a retry budget, and timeouts based on measured p99 latency of the real dependency.',
+  'Runbook: Secret, key and certificate rotation': 'Publish new key, keep old key valid for one token lifetime, rolling restart, verify, then revoke. Re-check certificate auto-renewal after DNS changes.',
+  'Runbook: Cache changes on critical data': 'Write-through invalidation for money data, measure hit rate at peak before resizing, capacity-plan the database for a cold cache.'
+};
+
+const DEMO_TICKETS = [
+  ['Add non-null currency_code column to ledger_entries', 'Migration sets a default of USD for existing rows.', ['ledger-service']],
+  ['Increase card authorization retries to reduce declines', 'Retry soft declines up to 4 times immediately at the provider.', ['payments-gateway']],
+  ['Cache account balance reads for 5 minutes', 'Add a Redis cache in front of balance lookups to reduce DB load.', ['ledger-service']],
+  ['Turn on express checkout toggle for all markets', 'Flip the feature toggle on globally now that QA passed in the US.', ['checkout-api']],
+  ['Fix typo on checkout button label', "Change 'Proceed to pay' to 'Continue to payment'.", ['web-frontend']]
+];
+
+async function demoProject() {
+  const r = await client().requestJira(route`/rest/api/3/project/search?typeKey=software&maxResults=50`);
+  const projects = (await r.json()).values || [];
+  return projects.find(p => p.key === 'NADEMO') || projects[0] || null;
+}
+
+async function createDemoTickets() {
+  const project = await demoProject();
+  if (!project) return 'no software project found for demo tickets';
+  const meta = await (await client().requestJira(route`/rest/api/3/issue/createmeta/${project.key}/issuetypes`)).json();
+  const type = (meta.issueTypes || []).find(t => /task/i.test(t.name) && !t.subtask) || (meta.issueTypes || []).find(t => !t.subtask);
+  const keys = await Promise.all(DEMO_TICKETS.map(async ([summary, text, labels]) => {
+    const res = await client().requestJira(route`/rest/api/3/issue`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { project: { key: project.key }, issuetype: { id: type.id }, summary, labels: [...labels, 'never-again-demo'],
+        description: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } } })
+    });
+    return res.ok ? (await res.json()).key : null;
+  }));
+  return `${keys.filter(Boolean).length} demo tickets in ${project.key} (${keys.filter(Boolean).join(', ')})`;
+}
+
+/** Rovo action: create the demo workspace (runbooks, linked postmortems, Jira tickets). All data is synthetic. */
 export async function setupDemo() {
   const space = await ensureSpace();
-  let created = 0;
-  for (let i = 0; i < demo.length; i += 8) { // small parallel batches to stay inside the action time limit
-    const ok = await Promise.all(demo.slice(i, i + 8).map(pm => createPostmortemPage(pm, space.id)));
-    created += ok.filter(Boolean).length;
+  await Promise.all(Object.entries(RUNBOOK_BODY).map(([t, b]) => upsertPage(space.id, t, `<p><em>Synthetic demo runbook.</em></p><p>${b}</p>`)));
+  let created = 0, updated = 0;
+  for (let i = 0; i < demo.length; i += 12) {
+    const r = await Promise.all(demo.slice(i, i + 12).map(pm => createPostmortemPage(pm, space.id)));
+    created += r.filter(x => x === 'created').length; updated += r.filter(x => x === 'updated').length;
   }
-  return `Demo workspace ready: Confluence space ${SPACE_KEY} (${space.created ? 'created' : 'already existed'}), ` +
-    `${created} new postmortem page(s) out of ${demo.length}. All data is synthetic.`;
+  let tickets = 'skipped';
+  try { tickets = await createDemoTickets(); } catch (e) { tickets = `failed: ${e.message}`; }
+  return `Demo workspace ready (all data is synthetic): Confluence space ${SPACE_KEY} with ${Object.keys(RUNBOOK_BODY).length} runbooks and ` +
+    `${demo.length} postmortems (${created} created, ${updated} updated); Jira: ${tickets}.`;
 }
 
 // Atlassian Document Format -> plain text (enough for matching).
@@ -51,7 +92,9 @@ function summarize(result, subject) {
     `${i + 1}. ${m.id} "${m.title}" (${m.date}, score ${m.score})${m.url ? ` ${m.url}` : ''}\n` +
     `   Why: same change type [${m.why.changeTypes.join(', ')}]` +
     (m.why.services.length ? `, same service [${m.why.services.join(', ')}]` : '') + '\n' +
-    m.lessons.map(l => `   - Lesson: ${l}`).join('\n'));
+    m.lessons.map(l => `   - Lesson: ${l}`).join('\n') +
+    (m.people?.length ? `\n   Ask: ${m.people.join(', ')} (wrote this postmortem)` : '') +
+    (m.runbooks?.length ? `\n   Runbook: ${m.runbooks.map(r => `${r.title} ${r.url || ''}`).join('; ')}` : ''));
   return `${result.matches.length} past incident(s) look relevant to ${subject}:\n${lines.join('\n')}`;
 }
 
@@ -66,6 +109,8 @@ export async function checkChangeRisk(payload) {
   if (!change.title && !change.description) return 'Tell me the Jira issue key or describe the change.';
   const index = buildIndex(await loadPostmortems());
   const result = matchChange(change, index);
+  const ctx = await incidentContext(result.matches, payload?.context?.cloudId || payload?.cloudId);
+  for (const m of result.matches) Object.assign(m, ctx[m.id] || {});
   console.log(`check-change-risk ${key || 'text'} types=${result.types} matches=${result.matches.map(m => m.id)}`);
   return JSON.stringify({ subject: key || change.title, ...result, summary: summarize(result, key || 'this change') });
 }
