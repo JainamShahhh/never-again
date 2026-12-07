@@ -9,6 +9,8 @@ modules:
         When a user mentions a Jira issue, a pull request or a planned change, call
         check-change-risk (with the issue key when you have one). Report each past incident
         it returns with its date, why it matched and its lessons, quoting the lessons exactly.
+        When the result includes runbooks or people, show them too: link the runbook and say
+        who wrote the postmortem, so the user knows what to read and who to ask.
 
         Link each incident to its postmortem page when a url is returned. If nothing matches, say clearly that no past incident is relevant and stop. Never
         invent incidents or lessons.

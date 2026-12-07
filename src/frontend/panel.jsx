@@ -19,6 +19,11 @@ function Incident({ m }) {
         <List type="unordered">
           {m.lessons.map((l, i) => <ListItem key={i}><Text>{l}</Text></ListItem>)}
         </List>
+        {m.runbooks?.length ? (
+          <Inline space="space.100"><Text weight="bold">Runbook:</Text>
+            {m.runbooks.map((r, i) => r.url ? <Link key={i} href={r.url} openNewTab>{r.title}</Link> : <Text key={i}>{r.title}</Text>)}
+          </Inline>) : null}
+        {m.people?.length ? <Text><Text weight="bold">Ask:</Text> {m.people.join(', ')} (wrote this postmortem)</Text> : null}
       </Stack>
     </Box>
   );
