@@ -1,7 +1,7 @@
 // Generated from demo/postmortems.json. Synthetic demo data for a fictional company.
 export default [
  {
-  "id": "PM-101",
+  "id": "PM#101",
   "title": "Checkout outage after ledger_entries migration locked the table",
   "date": "2025-03-14",
   "services": [
@@ -19,7 +19,7 @@ export default [
   ]
  },
  {
-  "id": "PM-102",
+  "id": "PM#102",
   "title": "Payments gateway timeouts after retry policy change",
   "date": "2025-04-02",
   "services": [
@@ -36,7 +36,7 @@ export default [
   ]
  },
  {
-  "id": "PM-103",
+  "id": "PM#103",
   "title": "Users logged out after auth signing key rotation",
   "date": "2025-04-21",
   "services": [
@@ -55,7 +55,7 @@ export default [
   ]
  },
  {
-  "id": "PM-104",
+  "id": "PM#104",
   "title": "Duplicate invoice emails from notification consumer redeploy",
   "date": "2025-05-08",
   "services": [
@@ -72,7 +72,7 @@ export default [
   ]
  },
  {
-  "id": "PM-105",
+  "id": "PM#105",
   "title": "Search results empty after index mapping change",
   "date": "2025-05-30",
   "services": [
@@ -90,7 +90,7 @@ export default [
   ]
  },
  {
-  "id": "PM-106",
+  "id": "PM#106",
   "title": "Billing cron charged customers twice at DST change",
   "date": "2025-03-09",
   "services": [
@@ -108,7 +108,7 @@ export default [
   ]
  },
  {
-  "id": "PM-107",
+  "id": "PM#107",
   "title": "Checkout errors after feature flag defaulted on for all regions",
   "date": "2025-06-11",
   "services": [
@@ -126,7 +126,7 @@ export default [
   ]
  },
  {
-  "id": "PM-108",
+  "id": "PM#108",
   "title": "Mobile app crash after API removed a response field",
   "date": "2025-06-25",
   "services": [
@@ -143,7 +143,7 @@ export default [
   ]
  },
  {
-  "id": "PM-109",
+  "id": "PM#109",
   "title": "Data export jobs failed after Python dependency upgrade",
   "date": "2025-07-03",
   "services": [
@@ -160,7 +160,7 @@ export default [
   ]
  },
  {
-  "id": "PM-110",
+  "id": "PM#110",
   "title": "Login outage after expired TLS certificate on auth domain",
   "date": "2025-07-19",
   "services": [
@@ -177,7 +177,7 @@ export default [
   ]
  },
  {
-  "id": "PM-111",
+  "id": "PM#111",
   "title": "Ledger balances wrong after cache TTL increase",
   "date": "2025-08-05",
   "services": [
@@ -194,7 +194,7 @@ export default [
   ]
  },
  {
-  "id": "PM-112",
+  "id": "PM#112",
   "title": "Public API rate limiter blocked our own mobile app",
   "date": "2025-08-22",
   "services": [
@@ -212,7 +212,7 @@ export default [
   ]
  },
  {
-  "id": "PM-113",
+  "id": "PM#113",
   "title": "Partial deploy left checkout on two schema versions",
   "date": "2025-09-10",
   "services": [
@@ -231,7 +231,7 @@ export default [
   ]
  },
  {
-  "id": "PM-114",
+  "id": "PM#114",
   "title": "Webhook deliveries stopped after HTTP client timeout change",
   "date": "2025-09-28",
   "services": [
@@ -248,7 +248,7 @@ export default [
   ]
  },
  {
-  "id": "PM-115",
+  "id": "PM#115",
   "title": "Search outage from unbounded pagination query",
   "date": "2025-10-12",
   "services": [
@@ -266,7 +266,7 @@ export default [
   ]
  },
  {
-  "id": "PM-116",
+  "id": "PM#116",
   "title": "Secrets rotation broke payment provider connection",
   "date": "2025-10-30",
   "services": [
@@ -283,7 +283,7 @@ export default [
   ]
  },
  {
-  "id": "PM-117",
+  "id": "PM#117",
   "title": "Reports showed wrong day totals after timezone refactor",
   "date": "2025-11-15",
   "services": [
@@ -301,7 +301,7 @@ export default [
   ]
  },
  {
-  "id": "PM-118",
+  "id": "PM#118",
   "title": "Queue backlog after consumer concurrency was reduced",
   "date": "2025-12-02",
   "services": [
@@ -319,7 +319,7 @@ export default [
   ]
  },
  {
-  "id": "PM-119",
+  "id": "PM#119",
   "title": "Checkout broke after frontend dependency upgrade changed rounding",
   "date": "2026-01-09",
   "services": [
@@ -337,7 +337,7 @@ export default [
   ]
  },
  {
-  "id": "PM-120",
+  "id": "PM#120",
   "title": "Auth service overloaded after session cache eviction change",
   "date": "2026-01-27",
   "services": [
@@ -354,7 +354,7 @@ export default [
   ]
  },
  {
-  "id": "PM-121",
+  "id": "PM#121",
   "title": "Mobile push notifications sent to wrong users after ID format change",
   "date": "2026-02-14",
   "services": [
@@ -372,7 +372,7 @@ export default [
   ]
  },
  {
-  "id": "PM-122",
+  "id": "PM#122",
   "title": "Ledger reconciliation cron skipped a day after schedule edit",
   "date": "2026-03-03",
   "services": [
@@ -390,7 +390,7 @@ export default [
   ]
  },
  {
-  "id": "PM-123",
+  "id": "PM#123",
   "title": "Gateway outage after load balancer health check change",
   "date": "2026-04-18",
   "services": [
@@ -409,7 +409,7 @@ export default [
   ]
  },
  {
-  "id": "PM-124",
+  "id": "PM#124",
   "title": "Customer data export leaked other merchants' rows after query refactor",
   "date": "2026-05-06",
   "services": [

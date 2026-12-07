@@ -83,7 +83,7 @@ export function matchChange(change, index, opts = {}) {
     const { s: textSim, shared } = cosine(cvec, d.vec);
     const score = weights.type * typeSim + weights.service * serviceSim + weights.text * textSim;
     scored.push({
-      id: d.pm.id, title: d.pm.title, date: d.pm.date, score: +score.toFixed(3),
+      id: d.pm.id, title: d.pm.title, date: d.pm.date, url: d.pm.url, score: +score.toFixed(3),
       why: { changeTypes: sharedTypes, services: sharedServices, terms: shared.slice(0, 5) },
       lessons: d.pm.lessons
     });

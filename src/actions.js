@@ -1,6 +1,20 @@
 import api, { route } from '@forge/api';
 import { buildIndex, matchChange } from './engine/match.js';
 import { loadPostmortems } from './corpus.js';
+import demo from './demo-data.js';
+import { ensureSpace, createPostmortemPage, SPACE_KEY } from './confluence.js';
+
+/** Rovo action: create the demo postmortem space and pages so anyone can try the app. */
+export async function setupDemo() {
+  const space = await ensureSpace();
+  let created = 0;
+  for (let i = 0; i < demo.length; i += 8) { // small parallel batches to stay inside the action time limit
+    const ok = await Promise.all(demo.slice(i, i + 8).map(createPostmortemPage));
+    created += ok.filter(Boolean).length;
+  }
+  return `Demo workspace ready: Confluence space ${SPACE_KEY} (${space.created ? 'created' : 'already existed'}), ` +
+    `${created} new postmortem page(s) out of ${demo.length}. All data is synthetic.`;
+}
 
 // Atlassian Document Format -> plain text (enough for matching).
 function adfToText(node) {
@@ -33,7 +47,7 @@ function summarize(result, subject) {
     return `No past incident matches ${subject}. Never Again stays quiet when nothing relevant is found (detected change types: ${result.types.join(', ') || 'none'}).`;
   }
   const lines = result.matches.map((m, i) =>
-    `${i + 1}. ${m.id} "${m.title}" (${m.date}, score ${m.score})\n` +
+    `${i + 1}. ${m.id} "${m.title}" (${m.date}, score ${m.score})${m.url ? ` ${m.url}` : ''}\n` +
     `   Why: same change type [${m.why.changeTypes.join(', ')}]` +
     (m.why.services.length ? `, same service [${m.why.services.join(', ')}]` : '') + '\n' +
     m.lessons.map(l => `   - Lesson: ${l}`).join('\n'));

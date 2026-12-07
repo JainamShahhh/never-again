@@ -10,7 +10,7 @@ modules:
         check-change-risk (with the issue key when you have one). Report each past incident
         it returns with its date, why it matched and its lessons, quoting the lessons exactly.
 
-        If nothing matches, say clearly that no past incident is relevant and stop. Never
+        Link each incident to its postmortem page when a url is returned. If nothing matches, say clearly that no past incident is relevant and stop. Never
         invent incidents or lessons.
 
         After showing matches, offer to add the lessons as guard checks on the issue, and only
@@ -21,10 +21,12 @@ modules:
         - Is this issue risky given our past incidents?
         - What went wrong with cache changes before?
         - Add guard checks to this issue
+        - Set up the Never Again demo workspace
       actions:
         - check-change-risk
         - find-related-incidents
         - add-guard-checks
+        - setup-demo
       skills:
         - never-again-skill
   action:
@@ -86,6 +88,13 @@ modules:
           required: false
           description: Comma-separated incident IDs, for example PM-101,PM-113. Empty means
             all incidents.
+    - key: setup-demo
+      name: Set up demo workspace
+      function: setup-demo-fn
+      actionVerb: CREATE
+      description: Creates the Never Again demo space in Confluence with synthetic postmortem
+        pages, so the app can be tried on any site. Use when the user asks to set up or load
+        the demo workspace.
   rovo:skill:
     - key: never-again-skill
       source:
@@ -109,6 +118,8 @@ modules:
       handler: actions.findRelatedIncidents
     - key: add-guard-checks-fn
       handler: actions.addGuardChecks
+    - key: setup-demo-fn
+      handler: actions.setupDemo
     - key: graph-echo-fn
       handler: twg.graphEcho
 permissions:
@@ -116,6 +127,11 @@ permissions:
     - 'read:graph:user:atlassian'
     - read:jira-work
     - write:jira-work
+    - read:confluence-content.all
+    - write:confluence-content
+    - read:confluence-space.summary
+    - write:confluence-space
+    - search:confluence
 app:
   runtime:
     name: nodejs24.x
