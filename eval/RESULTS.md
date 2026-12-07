@@ -18,3 +18,19 @@ False alarms:
 - "...with no index or mapping changes" was flagged as an index change, because negation is not handled.
 - "Add optional field to API response" was flagged like a field removal; additive changes aren't told apart from breaking ones.
 - "lodash patch bump" was flagged like a major-version upgrade; patch bumps aren't told apart from major ones.
+
+## After fixing round 1 (negation, additive fields, patch bumps)
+
+Blind set 1 (no longer blind) now scores 5/5 risky caught and 5/5 safe left alone.
+
+## Blind set 2 (2026-12-07): fresh author, harder safe cases, scored once
+
+`demo/blind2.json`, threshold 0.2, no retuning.
+
+| Metric | Result |
+|---|---|
+| Risky changes caught (top 3) | 6/6 |
+| Right incident ranked first | 6/6 |
+| Safe changes left alone | **0/6** |
+
+Every safe change in this set touched a risky area but explicitly said the risky part was unchanged ("schedule and timezone are unchanged", "retry counts and timeouts are unchanged"). Keyword rules can't read that. This is the limit of a rules-only engine.
