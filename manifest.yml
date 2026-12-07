@@ -1,82 +1,121 @@
 modules:
   rovo:agent:
-    - key: rovo-agent
-      name: Hello world agent
-      description: An agent for testing Forge agent functionality
+    - key: never-again-agent
+      name: Never Again
+      description: Checks your changes against past incidents and postmortems, so the same outage never happens twice.
       prompt: >
-        You are a simple agent that helps Forge developers build their first
-        Rovo agent.
+        You are Never Again, an incident-memory assistant for software teams.
 
-        You can create Forge logs by using the rovo-agent-logger action.
+        When a user mentions a Jira issue, a pull request or a planned change, call
+        check-change-risk (with the issue key when you have one). Report each past incident
+        it returns with its date, why it matched and its lessons, quoting the lessons exactly.
 
-        If the user hasn't provided a message when they ask you to create a log
-        ask them to provide one.
+        If nothing matches, say clearly that no past incident is relevant and stop. Never
+        invent incidents or lessons.
+
+        After showing matches, offer to add the lessons as guard checks on the issue, and only
+        call add-guard-checks when the user agrees.
+
+        For open questions about past failures, use find-related-incidents.
       conversationStarters:
-        - Log a message to Forge logs
+        - Is this issue risky given our past incidents?
+        - What went wrong with cache changes before?
+        - Add guard checks to this issue
       actions:
-        - rovo-agent-logger
-        - graph-echo
+        - check-change-risk
+        - find-related-incidents
+        - add-guard-checks
       skills:
-        - rovo-skill
+        - never-again-skill
   action:
-    - key: graph-echo
-      name: Teamwork Graph echo test
-      function: graph-echo-fn
+    - key: check-change-risk
+      name: Check change risk
+      function: check-change-risk-fn
       actionVerb: GET
-      description: When a user asks to run the graph echo test, call the Teamwork Graph
-        API echo query with their message and return the raw result.
+      description: Checks a proposed change against past incidents and postmortems and returns
+        the relevant incidents, why they match, and their lessons. Returns no matches when
+        nothing is relevant.
       inputs:
-        message:
-          title: Message
+        issueKey:
+          title: Jira issue key
           type: string
           required: false
-          description: Text to echo back from the Teamwork Graph API
-    - key: rovo-agent-logger
-      name: Log a message
-      function: resolver
+          description: The Jira issue that describes the change, for example PAY-42
+        title:
+          title: Change title
+          type: string
+          required: false
+          description: Short title of the change when there is no Jira issue
+        description:
+          title: Change description
+          type: string
+          required: false
+          description: What the change does
+        services:
+          title: Services
+          type: string
+          required: false
+          description: Comma-separated services or components the change touches
+    - key: find-related-incidents
+      name: Find related incidents
+      function: find-incidents-fn
       actionVerb: GET
-      description: When a user asks to log a message, this action logs the message to
-        the Forge logs.
+      description: Searches past incidents and postmortems by free text, for example "cache
+        changes" or "retry policy".
       inputs:
-        message:
-          title: Message
+        query:
+          title: Query
           type: string
           required: true
-          description: The message that the user has requested be logged to Forge logs
-    - key: rovo-skill-logger
-      name: Log a message
-      function: resolver-2
-      actionVerb: GET
-      description: When a user asks to log a message, this action logs the message to
-        the Forge logs.
+          description: What to search for in past incidents
+    - key: add-guard-checks
+      name: Add guard checks
+      function: add-guard-checks-fn
+      actionVerb: CREATE
+      description: Adds the lessons from past incidents as a checklist comment on a Jira issue
+        and labels it never-again-guarded. Only use after the user agrees.
       inputs:
-        message:
-          title: Message
+        issueKey:
+          title: Jira issue key
           type: string
           required: true
-          description: The message that the user has requested be logged to Forge logs
+          description: The Jira issue to add guard checks to
+        incidentIds:
+          title: Incident IDs
+          type: string
+          required: false
+          description: Comma-separated incident IDs, for example PM-101,PM-113. Empty means
+            all incidents.
+  rovo:skill:
+    - key: never-again-skill
+      source:
+        dir: skills/never-again
+      dependencies:
+        tools:
+          - check-change-risk
+          - find-related-incidents
+          - add-guard-checks
   rovo:mcp:
     - key: never-again-mcp
       name: Never Again MCP
       tools:
-        - rovo-agent-logger
-  rovo:skill:
-    - key: rovo-skill
-      source:
-        dir: skills/rovo-skill
-      dependencies:
-        tools:
-          - rovo-skill-logger
+        - check-change-risk
+        - find-related-incidents
+        - add-guard-checks
   function:
+    - key: check-change-risk-fn
+      handler: actions.checkChangeRisk
+    - key: find-incidents-fn
+      handler: actions.findRelatedIncidents
+    - key: add-guard-checks-fn
+      handler: actions.addGuardChecks
     - key: graph-echo-fn
       handler: twg.graphEcho
-    - key: resolver
-      handler: rovo-agent.messageLogger
-    - key: resolver-2
-      handler: rovo-skill.messageLogger
 permissions:
   scopes:
     - 'read:graph:user:atlassian'
+    - read:jira-work
+    - write:jira-work
 app:
   runtime:
     name: nodejs24.x
