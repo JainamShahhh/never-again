@@ -15,9 +15,22 @@ modules:
         - Log a message to Forge logs
       actions:
         - rovo-agent-logger
+        - graph-echo
       skills:
         - rovo-skill
   action:
+    - key: graph-echo
+      name: Teamwork Graph echo test
+      function: graph-echo-fn
+      actionVerb: GET
+      description: When a user asks to run the graph echo test, call the Teamwork Graph
+        API echo query with their message and return the raw result.
+      inputs:
+        message:
+          title: Message
+          type: string
+          required: false
+          description: Text to echo back from the Teamwork Graph API
     - key: rovo-agent-logger
       name: Log a message
       function: resolver
@@ -55,10 +68,15 @@ modules:
         tools:
           - rovo-skill-logger
   function:
+    - key: graph-echo-fn
+      handler: twg.graphEcho
     - key: resolver
       handler: rovo-agent.messageLogger
     - key: resolver-2
       handler: rovo-skill.messageLogger
+permissions:
+  scopes:
+    - 'read:graph:user:atlassian'
 app:
   runtime:
     name: nodejs24.x
