@@ -4,7 +4,8 @@ description: Checks a proposed change (a Jira issue or a description) against th
 ---
 
 1. Call check-change-risk with the Jira issue key, or with a short title and description of the change.
-2. If it returns matches, list each past incident with its date, why it matched (change type, service) and its lessons. Quote lessons exactly; do not invent new ones.
-3. If it returns no matches, say plainly that no past incident is relevant. Do not speculate.
-4. Offer to call add-guard-checks so the lessons become a checklist on the issue. Only call it after the user agrees.
-5. Use find-related-incidents for open questions like "what went wrong with caches before?".
+2. Verify each match: keep it only if the change really alters the same thing as its incidentTrigger; drop matches where the change only mentions that area or says that part is unchanged.
+3. For the matches you keep, list each past incident with its date, why it matched (change type, service) and its lessons. Quote lessons exactly; do not invent new ones.
+4. If no matches remain, say plainly that no past incident is relevant. Do not speculate.
+5. Offer to call add-guard-checks so the lessons become a checklist on the issue. Only call it after the user agrees.
+6. Use find-related-incidents for open questions like "what went wrong with caches before?".

@@ -11,7 +11,8 @@ export const CHANGE_TYPES = {
   'index-reindex': /reindex|re-index|mapping|analy[sz]er|\balias|new index|elasticsearch|index with/,
   'cron-schedule': /\bcron|schedul|nightly|runs? at|\bjob to run|renewal job/,
   'timezone-date': /timezone|time zone|local time|server (time|clock)|\butc\b|\bdst\b|daylight|midnight|day boundar|'today'/,
-  'feature-flag': /feature flag|\bflag\b|toggle|behind a flag/,
+  // Changing a flag's state (enable, default on, roll out), not merely reading flag values.
+  'feature-flag': /(enabl|turn\w* on|flip|default|roll\w* ?out|launch|switch\w* on|creat)\w*[^.]*\b(flag|toggle)|\b(flag|toggle)\b[^.]*\b(on|enabled|default\w*|globally|for all)\b|behind a (feature )?flag/,
   // Breaking API changes only: removing/renaming fields or changing identifier formats. Additive fields are safe.
   'api-contract': /(remov|drop|renam|delet)\w* [^.]*field|deprecated field|id format|identifier format|\buuid|breaking|contract/,
   'dependency-upgrade': /upgrad|\bbump|dependenc|major version|librar|package/,
@@ -29,9 +30,12 @@ const tokens = (s) => (s || '').toLowerCase().match(/[a-z0-9_]+/g)?.filter(t => 
 
 // Drop negated phrases ("no index or mapping changes", "without schema changes") before matching.
 const NEGATION = /\b(no|without|not|never)\b[^.,;:()]*/g;
+// Drop whole clauses that say something stays the same ("schedule and timezone are unchanged").
+const UNCHANGED = /\b(unchanged|untouched|not (being )?(changed|touched|modified)|stays? the same|remains? the same|as before|left alone|no changes? to)\b/;
+const keepChangedClauses = (t) => t.split(/[.;:]|, and |\bbut\b/).filter(c => !UNCHANGED.test(c)).join('. ');
 
 export function changeTypes(text) {
-  const t = (text || '').toLowerCase().replace(NEGATION, ' ');
+  const t = keepChangedClauses((text || '').toLowerCase()).replace(NEGATION, ' ');
   let types = Object.keys(CHANGE_TYPES).filter(k => CHANGE_TYPES[k].test(t));
   // Patch-level dependency bumps are routine; only major/minor upgrades are risky.
   if (types.includes('dependency-upgrade') && /\bpatch\b/.test(t) && !/\bmajor\b/.test(t)) {
@@ -94,6 +98,7 @@ export function matchChange(change, index, opts = {}) {
     scored.push({
       id: d.pm.id, pageId: d.pm.pageId, title: d.pm.title, date: d.pm.date, url: d.pm.url, score: +score.toFixed(3),
       why: { changeTypes: sharedTypes, services: sharedServices, terms: shared.slice(0, 5) },
+      incidentTrigger: d.pm.trigger,
       lessons: d.pm.lessons
     });
   }

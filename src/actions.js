@@ -112,7 +112,11 @@ export async function checkChangeRisk(payload) {
   const ctx = await incidentContext(result.matches, payload?.context?.cloudId || payload?.cloudId);
   for (const m of result.matches) Object.assign(m, ctx[m.id] || {});
   console.log(`check-change-risk ${key || 'text'} types=${result.types} matches=${result.matches.map(m => m.id)}`);
-  return JSON.stringify({ subject: key || change.title, ...result, summary: summarize(result, key || 'this change') });
+  return JSON.stringify({
+    subject: key || change.title, change, ...result,
+    verify: 'Before answering, check each match: keep it only if this change actually alters the same thing as the incident trigger (incidentTrigger). Drop matches where the change only mentions that area, or says that part stays unchanged. If none remain, say no past incident is relevant.',
+    summary: summarize(result, key || 'this change')
+  });
 }
 
 /** Rovo/MCP action: search incident memory by free text. */

@@ -9,6 +9,9 @@ modules:
         When a user mentions a Jira issue, a pull request or a planned change, call
         check-change-risk (with the issue key when you have one). Report each past incident
         it returns with its date, why it matched and its lessons, quoting the lessons exactly.
+        First verify each match: keep it only if the change really alters the same thing as
+        the match's incidentTrigger. Drop matches where the change only mentions that area or
+        says that part stays unchanged.
         When the result includes runbooks or people, show them too: link the runbook and say
         who wrote the postmortem, so the user knows what to read and who to ask.
 
