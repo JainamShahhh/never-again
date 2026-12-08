@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, Heading, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text
+  Box, Button, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Strong, Text
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+
+// Show internal change-type codes as plain words ("queue-consumer" -> "queue consumer").
+const plain = (types) => types.map(t => t.replace(/-/g, ' ')).join(', ');
 
 function Incident({ m }) {
   return (
@@ -14,17 +17,17 @@ function Incident({ m }) {
           {m.url ? <Link href={m.url} openNewTab>{m.title}</Link> : <Text>{m.title}</Text>}
         </Inline>
         <Text size="small">
-          {m.date} · matched on {m.why.changeTypes.join(', ')}
+          {m.date} · same kind of change: {plain(m.why.changeTypes)}
           {m.why.services.length ? ` · same service: ${m.why.services.join(', ')}` : ''}
         </Text>
         <List type="unordered">
           {m.lessons.map((l, i) => <ListItem key={i}><Text>{l}</Text></ListItem>)}
         </List>
         {m.runbooks?.length ? (
-          <Inline space="space.100"><Text weight="bold">Runbook:</Text>
-            {m.runbooks.map((r, i) => r.url ? <Link key={i} href={r.url} openNewTab>{r.title}</Link> : <Text key={i}>{r.title}</Text>)}
-          </Inline>) : null}
-        {m.people?.length ? <Inline space="space.050"><Text weight="bold">Ask:</Text><Text>{m.people.join(', ')} (wrote this postmortem)</Text></Inline> : null}
+          <Text><Strong>Runbook: </Strong>
+            {m.runbooks.map((r, i) => r.url ? <Link key={i} href={r.url} openNewTab>{r.title}</Link> : r.title)}
+          </Text>) : null}
+        {m.people?.length ? <Text><Strong>Ask: </Strong>{m.people.join(', ')}, who wrote this postmortem</Text> : null}
       </Stack>
     </Box>
   );
@@ -59,7 +62,7 @@ function App() {
   return (
     <Stack space="space.150">
       <SectionMessage appearance="warning" title={`This change looks like ${data.matches.length} past incident${data.matches.length > 1 ? 's' : ''}`}>
-        <Text>Detected change type: {data.types.join(', ')}. Review the lessons before you ship.</Text>
+        <Text>Kind of change: {plain(data.types)}. Review these lessons before you ship.</Text>
       </SectionMessage>
       {data.matches.map(m => <Incident key={m.id} m={m} />)}
       {done

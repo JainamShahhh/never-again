@@ -35,7 +35,8 @@ export async function getIncidentDetails(payload) {
 
 /** Rovo action: save a postmortem page in the Never Again format and link it from the incident. */
 export async function savePostmortem(payload) {
-  const lessons = list(payload?.lessons).slice(0, 5);
+  // Lessons are split on semicolons or new lines only, since a lesson can contain commas.
+  const lessons = String(payload?.lessons || '').split(/[;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 5);
   const whatChanged = String(payload?.whatChanged || '').trim();
   if (!payload?.title || !whatChanged || !lessons.length) return 'A postmortem needs a title, what changed, and at least one lesson.';
   // Use the agent's change types when valid; otherwise detect them from what changed.

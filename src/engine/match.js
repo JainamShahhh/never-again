@@ -26,7 +26,9 @@ export const CHANGE_TYPES = {
 };
 
 const STOP = new Set('a an the to of for and or in on at by with from into is are be as it its this that so we our no new use using only all add change update'.split(' '));
-const tokens = (s) => (s || '').toLowerCase().match(/[a-z0-9_]+/g)?.filter(t => t.length > 2 && !STOP.has(t)) || [];
+// Light stemming so "partitions"/"partition" and "consumers"/"consumer" match.
+const stem = (t) => t.length > 4 && t.endsWith('ies') ? t.slice(0, -3) + 'y' : t.length > 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t;
+const tokens = (s) => (s || '').toLowerCase().match(/[a-z0-9_]+/g)?.filter(t => t.length > 2 && !STOP.has(t)).map(stem) || [];
 
 // Drop negated phrases ("no index or mapping changes", "without schema changes") before matching.
 const NEGATION = /\b(no|without|not|never)\b(?! null)[^.,;:()]*/g; // but keep the SQL term "NOT NULL"
@@ -90,7 +92,8 @@ export function matchChange(change, index, opts = {}) {
   for (const d of index.docs) {
     const sharedTypes = types.filter(t => d.types.has(t));
     if (!sharedTypes.length) continue; // a risky change type must match
-    const typeSim = (2 * sharedTypes.length) / (types.length + d.types.size);
+    // Share of the change's risky types that this incident explains (an incident with extra tags isn't penalized).
+    const typeSim = sharedTypes.length / types.length;
     const sharedServices = d.pm.services.filter(s => services.has(s));
     const serviceSim = sharedServices.length ? 1 : 0;
     const { s: textSim, shared } = cosine(cvec, d.vec);
