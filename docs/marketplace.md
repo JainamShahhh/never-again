@@ -31,7 +31,7 @@ Teams write good postmortems and rarely read them again. Never Again brings thos
 
 - **Data accessed:** Jira issues (summary, description, labels, components, comments it creates), Confluence pages in the Never Again space, Teamwork Graph page relationships and contributors.
 - **Data stored outside Atlassian:** none. No egress, no third-party services.
-- **Data written:** a checklist comment and a label on Jira issues (only on user action); demo Confluence pages and Jira issues (only when the user asks for demo setup).
+- **Data written:** a checklist comment and a label on Jira issues (on user action); one warning comment and a label on a new issue that clearly matches a past incident (automatic, runs as the app); postmortem pages saved from incidents or near misses (after the user confirms); demo Confluence pages and Jira issues (only when the user asks for demo setup).
 - **Personal data:** contributor names from Teamwork Graph are shown to the user and not stored.
 - **Scope justifications:**
   - `read:jira-work`: read the issue being checked.
@@ -39,7 +39,11 @@ Teams write good postmortems and rarely read them again. Never Again brings thos
   - Confluence read and write scopes: read postmortems, and create demo pages on request.
   - `read:graph:*`: find runbooks and authors linked to postmortems.
 
-## Privacy policy (host at a public URL and paste the link)
+## Privacy policy
+
+Public URL: https://github.com/JainamShahhh/never-again/blob/main/docs/privacy.md
+
+Logo: `docs/marketplace-assets/logo-144.png`. Banner: `docs/marketplace-assets/banner-1120x548.png`.
 
 > **Never Again privacy policy**
 >
