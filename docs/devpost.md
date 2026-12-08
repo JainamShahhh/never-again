@@ -23,6 +23,7 @@ Never Again checks a planned change against the team's past incidents and turns 
 - **MCP for AI coding agents.** In Cursor, the agent calls `check-change-risk` through the Atlassian MCP server, gets the incident, lessons and runbook in one call, and rewrites its migration plan: nullable column, then batch backfill, then the constraint.
 - **Teamwork Graph.** For each matched postmortem, Never Again follows the graph to its runbook and the people who wrote it.
 - **Memory that grows itself.** Ask Rovo to turn a resolved incident into a Never Again postmortem. It drafts one from the ticket and saves it after you confirm, and the next similar change gets flagged.
+- **Near misses from coding agents.** When an agent's change breaks a test or gets rolled back, it offers to record a near miss, saved only after the user confirms, so the next agent is warned before anything reaches production.
 - **Stays quiet.** When nothing applies (a typo fix, a docs change, a log message), it says so. A warning tool that cries wolf gets ignored.
 
 ## How we built it
@@ -52,7 +53,9 @@ The most useful thing a safety tool can do is stay quiet when nothing applies. A
 
 ## What's next
 
-- Read free-form postmortems and Jira Service Management post-incident reviews, both available in Teamwork Graph.
+- Learn automatically from Jira Service Management incidents and post-incident reviews, where Opsgenie's alerting and on-call now live. Teamwork Graph already links them.
+- Show each Compass component's past incidents and lessons.
+- Read free-form postmortems written without our template.
 - Offer to save the postmortem automatically when an incident is resolved.
 - A pre-merge check on pull requests in Bitbucket.
 

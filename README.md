@@ -16,6 +16,7 @@ When a change is planned, Never Again finds the past incidents it resembles, exp
 - **MCP tools for AI coding agents.** Cursor, Claude Code or VS Code call `check-change-risk` through the Atlassian MCP server before writing risky code, and change their plan using the lessons.
 - **Teamwork Graph.** For each matched postmortem, Never Again follows the graph to the runbook it links to and the people who wrote it.
 - **Memory that grows itself.** In Rovo, say "Turn MOBL-70 into a Never Again postmortem". Rovo reads the incident, drafts the postmortem (what changed, root cause, lessons as concrete checks), and saves it after you confirm. The next change of that kind gets flagged.
+- **Near misses from coding agents.** When a change an agent made breaks a test, fails CI or gets rolled back, the agent offers to record a near miss (what changed, why it failed, the check that would have caught it). It's saved only after the user confirms, so the next agent touching that area is warned before anything reaches production.
 - **One-click demo.** "Set up the Never Again demo workspace" creates a Confluence space with 24 postmortems and 4 runbooks, plus 5 demo Jira tickets. All demo data is synthetic and labelled.
 
 Tools: `check-change-risk`, `find-related-incidents`, `add-guard-checks`, `get-incident-details`, `save-postmortem`, `setup-demo`.
@@ -69,6 +70,13 @@ Run it yourself with `node eval/run.mjs --blind demo/blind3.json`.
 - **Runs on Atlassian eligible.** There are no external calls, no outside LLM and no data egress. Data stays in your Atlassian site.
 - **Asks before writing.** Writes happen only when the user confirms in Rovo or clicks the button: a checklist comment and a label on a Jira issue, plus demo pages if the user asks for them.
 - **Synthetic demo data.** All demo data describes a fictional company and is labelled synthetic on every page.
+
+## What's next
+
+- **Jira Service Management.** Learn automatically from JSM incidents and post-incident reviews, where Opsgenie's alerting and on-call now live. Teamwork Graph already links them.
+- **Compass.** Show each component's past incidents and lessons in Compass, mapping our "services" to Compass components.
+- **Free-form postmortems.** Read postmortems written without our template.
+- **Bitbucket.** A pre-merge check on pull requests.
 
 ## Limitations
 
