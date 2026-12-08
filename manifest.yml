@@ -40,6 +40,7 @@ modules:
         - setup-demo
         - get-incident-details
         - save-postmortem
+        - get-recent-alerts
       skills:
         - never-again-skill
   action:
@@ -177,6 +178,18 @@ modules:
           type: string
           required: false
           description: Who recorded it, for example "Cursor agent" or "Claude Code"
+    - key: get-recent-alerts
+      name: Get recent alerts
+      function: get-alerts-fn
+      actionVerb: GET
+      description: Lists recent Jira Service Management alerts (for example P1 and P2) so recurring
+        problems can be turned into postmortems or near misses.
+      inputs:
+        query:
+          title: Alert query
+          type: string
+          required: false
+          description: "Optional alert search query, for example priority P1 or status closed"
   rovo:skill:
     - key: never-again-skill
       source:
@@ -223,6 +236,8 @@ modules:
       handler: actions.addGuardChecks
     - key: issue-alert-fn
       handler: alerts.onIssueCreated
+    - key: get-alerts-fn
+      handler: opsalerts.getRecentAlerts
     - key: get-incident-fn
       handler: postmortem.getIncidentDetails
     - key: save-postmortem-fn
@@ -248,6 +263,7 @@ permissions:
     - write:page:confluence
     - read:space:confluence
     - read:graph:page:confluence
+    - read:ops-alert:jira-service-management
 app:
   compatibility:
     jira:
