@@ -73,7 +73,7 @@ Run it yourself with `node eval/run.mjs --blind demo/blind3.json`.
 
 ## What's next
 
-- **Jira Service Management.** Learn automatically from JSM incidents and post-incident reviews, where Opsgenie's alerting and on-call now live. Teamwork Graph already links them.
+- **Jira Service Management.** Learn automatically from JSM incidents, post-incident reviews and recurring alerts, where Opsgenie's alerting and on-call now live. Teamwork Graph already links incidents and reviews. We also tried reading JSM alerts from Forge: the operations alerts API did not accept the Forge user's authorization on our test site, so we left it out rather than ship a broken tool.
 - **Compass.** Show each component's past incidents and lessons in Compass, mapping our "services" to Compass components.
 - **Free-form postmortems.** Read postmortems written without our template.
 - **Bitbucket.** A pre-merge check on pull requests.
