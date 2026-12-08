@@ -211,7 +211,7 @@ modules:
         function: panel-resolver
       render: native
       title: Never Again
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:static-assets;icon.svg
   function:
     - key: panel-resolver
       handler: resolvers.handler
@@ -234,6 +234,8 @@ modules:
 resources:
   - key: panel
     path: src/frontend/panel.jsx
+  - key: static-assets
+    path: static
 permissions:
   scopes:
     - 'read:graph:user:atlassian'
