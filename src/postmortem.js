@@ -47,9 +47,11 @@ export async function savePostmortem(payload) {
     id: `PM#${next}`, title: String(payload.title).trim(),
     date: payload?.date || new Date().toISOString().slice(0, 10),
     services: list(payload?.services).map(s => s.toLowerCase()), tags,
-    trigger: whatChanged, rootCause: String(payload?.rootCause || '').trim() || 'Not recorded.', lessons
+    trigger: whatChanged, rootCause: String(payload?.rootCause || '').trim() || 'Not recorded.', lessons,
+    kind: /near/i.test(String(payload?.kind || '')) ? 'near-miss' : 'incident',
+    source: String(payload?.source || '').trim()
   };
-  await upsertPage(space.id, `${pm.id}: ${pm.title}`, toStorage(pm).replace('Synthetic demo postmortem for a fictional company, created by Never Again.', `Created by Never Again from incident ${payload?.issueKey || 'report'}.`));
+  await upsertPage(space.id, `${pm.id}: ${pm.title}`, toStorage(pm).replace('Synthetic demo postmortem for a fictional company, created by Never Again.', `Created by Never Again from ${pm.kind === 'near-miss' ? 'a near miss' : 'incident'} ${payload?.issueKey || ''}${pm.source ? ` (recorded by ${pm.source})` : ''}.`));
 
   if (payload?.issueKey) {
     await client().requestJira(route`/rest/api/3/issue/${payload.issueKey}/comment`, {
@@ -59,5 +61,5 @@ export async function savePostmortem(payload) {
     });
   }
   console.log(`save-postmortem ${pm.id} tags=${tags} from=${payload?.issueKey || 'text'}`);
-  return `Saved ${pm.id}: "${pm.title}" (change types: ${tags.join(', ')}; ${lessons.length} lesson(s)). From now on, changes like this will be checked against it.`;
+  return `Saved ${pm.id}${pm.kind === 'near-miss' ? ' (near miss)' : ''}: "${pm.title}" (change types: ${tags.join(', ')}; ${lessons.length} lesson(s)). From now on, changes like this will be checked against it.`;
 }

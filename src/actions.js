@@ -94,7 +94,7 @@ function summarize(result, subject) {
     return `No past incident matches ${subject}. Never Again stays quiet when nothing relevant is found (detected change types: ${result.types.join(', ') || 'none'}).`;
   }
   const lines = result.matches.map((m, i) =>
-    `${i + 1}. ${m.id} "${m.title}" (${m.date}, score ${m.score})${m.url ? ` ${m.url}` : ''}\n` +
+    `${i + 1}. ${m.id}${m.kind === 'near-miss' ? ' [near miss]' : ''} "${m.title}" (${m.date}, score ${m.score})${m.url ? ` ${m.url}` : ''}\n` +
     `   Why: same change type [${m.why.changeTypes.join(', ')}]` +
     (m.why.services.length ? `, same service [${m.why.services.join(', ')}]` : '') + '\n' +
     m.lessons.map(l => `   - Lesson: ${l}`).join('\n') +

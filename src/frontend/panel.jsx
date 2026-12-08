@@ -10,6 +10,7 @@ function Incident({ m }) {
       <Stack space="space.100">
         <Inline space="space.100" alignBlock="center">
           <Lozenge appearance="removed">{m.id}</Lozenge>
+          {m.kind === 'near-miss' ? <Lozenge appearance="moved">near miss</Lozenge> : null}
           {m.url ? <Link href={m.url} openNewTab>{m.title}</Link> : <Text>{m.title}</Text>}
         </Inline>
         <Text size="small">

@@ -26,7 +26,7 @@ export function toStorage(pm) {
   const row = (k, v) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`;
   return [
     '<p><em>Synthetic demo postmortem for a fictional company, created by Never Again.</em></p>',
-    `<table><tbody>${row('Incident ID', pm.id)}${row('Date', pm.date)}${row('Services', pm.services.join(', '))}${row('Change type', pm.tags.join(', '))}</tbody></table>`,
+    `<table><tbody>${row('Incident ID', pm.id)}${row('Date', pm.date)}${row('Services', pm.services.join(', '))}${row('Change type', pm.tags.join(', '))}${pm.kind === 'near-miss' ? row('Kind', 'Near miss (caught before production)') : ''}${pm.source ? row('Recorded by', pm.source) : ''}</tbody></table>`,
     `<h2>What changed</h2><p>${esc(pm.trigger)}</p>`,
     `<h2>Root cause</h2><p>${esc(pm.rootCause)}</p>`,
     `<h2>Lessons</h2><ul>${pm.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`,
@@ -43,6 +43,7 @@ export function fromStorage(page, baseUrl) {
   return {
     id: cell('Incident ID') || `PAGE#${page.id}`,
     pageId: page.id,
+    kind: /near miss/i.test(cell('Kind')) ? 'near-miss' : 'incident',
     title: page.title.replace(/^PM#\d+:\s*/, ''),
     date: cell('Date'),
     services: cell('Services').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),

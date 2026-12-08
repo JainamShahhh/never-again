@@ -124,8 +124,8 @@ modules:
       name: Save postmortem
       function: save-postmortem-fn
       actionVerb: CREATE
-      description: Saves a postmortem in the Never Again space so future changes are checked
-        against it, and links it from the incident ticket. Only use after the user confirms the draft.
+      description: Saves a postmortem or near miss in the Never Again space so future changes are
+        checked against it, and links it from the incident ticket. Only use after the user confirms the draft.
       inputs:
         title:
           title: Title
@@ -167,6 +167,16 @@ modules:
           type: string
           required: false
           description: The incident ticket to link the postmortem from
+        kind:
+          title: Kind
+          type: string
+          required: false
+          description: incident (default) or near-miss, for a failure caught before production such as a broken test, failed CI run or rolled-back deploy
+        source:
+          title: Recorded by
+          type: string
+          required: false
+          description: Who recorded it, for example "Cursor agent" or "Claude Code"
   rovo:skill:
     - key: never-again-skill
       source:
