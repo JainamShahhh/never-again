@@ -155,6 +155,13 @@ permissions:
     - read:space:confluence
     - read:graph:page:confluence
 app:
+  rovo:
+    tag: nvragain
+    description: Checks planned changes against past incidents and turns lessons into guard checks
+    keywords:
+      - incident-memory
+      - postmortem
+      - change-risk
   runtime:
     name: nodejs24.x
     memoryMB: 256
