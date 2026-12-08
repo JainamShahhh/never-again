@@ -7,8 +7,9 @@ export const LABEL = 'never-again-postmortem';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 
-async function conf(path, init) {
-  const res = await client().requestConfluence(path, init);
+// `req` defaults to the signed-in user; only the background alert trigger passes the app actor.
+async function conf(path, init, req = client()) {
+  const res = await req.requestConfluence(path, init);
   const text = await res.text();
   return { ok: res.ok, status: res.status, json: text ? JSON.parse(text) : null };
 }
@@ -55,16 +56,16 @@ export function fromStorage(page, baseUrl) {
   };
 }
 
-async function spaceId() {
-  const r = await conf(route`/wiki/api/v2/spaces?keys=${SPACE_KEY}`);
+async function spaceId(req) {
+  const r = await conf(route`/wiki/api/v2/spaces?keys=${SPACE_KEY}`, undefined, req);
   if (!r.ok) throw new Error(`Space lookup failed (HTTP ${r.status})`);
   return r.json.results?.[0]?.id || null;
 }
 
-export async function listPostmortemPages() {
-  const id = await spaceId();
+export async function listPostmortemPages(req) {
+  const id = await spaceId(req);
   if (!id) return [];
-  const r = await conf(route`/wiki/api/v2/spaces/${id}/pages?body-format=storage&limit=250`);
+  const r = await conf(route`/wiki/api/v2/spaces/${id}/pages?body-format=storage&limit=250`, undefined, req);
   if (!r.ok) throw new Error(`Listing pages failed (HTTP ${r.status})`);
   const base = r.json._links?.base;
   return (r.json.results || [])

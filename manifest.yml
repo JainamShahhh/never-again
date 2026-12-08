@@ -197,6 +197,13 @@ modules:
         - add-guard-checks
         - get-incident-details
         - save-postmortem
+  trigger:
+    - key: issue-created-alert
+      function: issue-alert-fn
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
   jira:issuePanel:
     - key: never-again-panel
       resource: panel
@@ -214,6 +221,8 @@ modules:
       handler: actions.findRelatedIncidents
     - key: add-guard-checks-fn
       handler: actions.addGuardChecks
+    - key: issue-alert-fn
+      handler: alerts.onIssueCreated
     - key: get-incident-fn
       handler: postmortem.getIncidentDetails
     - key: save-postmortem-fn
