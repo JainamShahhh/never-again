@@ -31,7 +31,7 @@ Postmortems live in Confluence as normal pages, so the memory stays readable and
 
 ## Try it in 5 minutes
 
-1. **Install** Never Again on your site with the install link on the Devpost page. Install it in both Jira and Confluence.
+1. **Install** Never Again with the install link on the Devpost page. It installs in Jira and connects to Confluence on the same site, so one install covers both.
 2. **Create the demo data.** In **Rovo chat**, pick the **Never Again** agent and send `Set up the Never Again demo workspace`, then confirm.
 3. **Open a demo ticket.** In Jira, open the ticket "Add non-null currency_code column to ledger_entries", click **Apps → Never Again**, then **Add guard checks**.
 4. **Ask Rovo:** `Is this change risky: fix a typo on the checkout button label`. It should say that no past incident is relevant.
@@ -39,7 +39,7 @@ Postmortems live in Confluence as normal pages, so the memory stays readable and
 
 ### Connect an AI coding agent over MCP
 
-1. **Allow outside tools.** In **admin.atlassian.com**, go to **Apps → Sites → your site → Connected apps → Never Again**. Open **each** install (Jira and Confluence) and turn on **Expose tools to MCP-compatible apps**. This is set per install.
+1. **Allow outside tools.** In **admin.atlassian.com**, go to **Apps → Sites → your site → Connected apps → Never Again**. Open its app details and turn on **Expose tools to MCP-compatible apps**. This is set per site.
 2. **Use Never Again's own MCP address**, not the general Atlassian one:
    `https://mcp.atlassian.com/forge/1aead6de-96e4-4e72-8212-4f9e903dfb70`
 3. **Cursor** needs the `mcp-remote` bridge, because Cursor drops the connection when Atlassian's server doesn't offer an optional notification stream. Add this to `~/.cursor/mcp.json`:

@@ -230,6 +230,11 @@ permissions:
     - read:space:confluence
     - read:graph:page:confluence
 app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   rovo:
     tag: nvragain
     description: Checks planned changes against past incidents and turns lessons into guard checks
