@@ -1,4 +1,6 @@
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
+// @forge/resolver is CommonJS; under "type": "module" its default export arrives wrapped.
+const Resolver = ResolverModule.default || ResolverModule;
 import { checkChangeRisk, addGuardChecks } from './actions.js';
 
 const resolver = new Resolver();
