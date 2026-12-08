@@ -1,6 +1,6 @@
 # Devpost submission: Never Again
 
-**Tagline:** Your postmortems, checked against every change, so the same outage never happens twice.
+**Tagline:** The safety memory for AI coding agents: every change is checked against your own past outages.
 
 **Category:** Apps for Software Teams
 
@@ -22,6 +22,7 @@ Never Again checks a planned change against the team's past incidents and turns 
 - **Rovo agent and skill.** Ask "Is MOBL-63 risky?" in Rovo chat. The agent verifies each match, quotes the lessons, and asks before writing anything. The same tools are packaged as a reusable skill for other agents.
 - **MCP for AI coding agents.** In Cursor, the agent calls `check-change-risk` through the Atlassian MCP server, gets the incident, lessons and runbook in one call, and rewrites its migration plan: nullable column, then batch backfill, then the constraint.
 - **Teamwork Graph.** For each matched postmortem, Never Again follows the graph to its runbook and the people who wrote it.
+- **Memory that grows itself.** Ask Rovo to turn a resolved incident into a Never Again postmortem. It drafts one from the ticket and saves it after you confirm, and the next similar change gets flagged.
 - **Stays quiet.** When nothing applies (a typo fix, a docs change, a log message), it says so. A warning tool that cries wolf gets ignored.
 
 ## How we built it
@@ -52,7 +53,7 @@ The most useful thing a safety tool can do is stay quiet when nothing applies. A
 ## What's next
 
 - Read free-form postmortems and Jira Service Management post-incident reviews, both available in Teamwork Graph.
-- Extract lessons automatically when a new postmortem is published.
+- Offer to save the postmortem automatically when an incident is resolved.
 - A pre-merge check on pull requests in Bitbucket.
 
 ## Testing instructions for judges

@@ -1,8 +1,8 @@
 # Never Again
 
-**Your postmortems, checked against every change, so the same outage never happens twice.**
+**The safety memory for AI coding agents and the teams behind them. Before a change ships, Never Again checks it against your own past outages.**
 
-Teams write good postmortems and then never read them again. The lesson that would have prevented the next outage sits in Confluence while someone opens a ticket, or an AI coding agent writes a migration, that repeats it. Never Again puts those lessons in front of people and agents at the moment of change.
+AI agents now write migrations, retry logic and config changes, and they've never read your postmortems. Neither has the engineer in a hurry. Never Again turns a team's postmortems into memory that Cursor, Claude, Rovo and Jira consult at the moment of change. It warns only when a past incident really applies, and it grows on its own: every resolved incident becomes a new guard.
 
 Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 
@@ -15,9 +15,10 @@ When a change is planned, Never Again finds the past incidents it resembles, exp
 - **Reusable Rovo skill.** Other agents can use the same three tools.
 - **MCP tools for AI coding agents.** Cursor, Claude Code or VS Code call `check-change-risk` through the Atlassian MCP server before writing risky code, and change their plan using the lessons.
 - **Teamwork Graph.** For each matched postmortem, Never Again follows the graph to the runbook it links to and the people who wrote it.
+- **Memory that grows itself.** In Rovo, say "Turn MOBL-70 into a Never Again postmortem". Rovo reads the incident, drafts the postmortem (what changed, root cause, lessons as concrete checks), and saves it after you confirm. The next change of that kind gets flagged.
 - **One-click demo.** "Set up the Never Again demo workspace" creates a Confluence space with 24 postmortems and 4 runbooks, plus 5 demo Jira tickets. All demo data is synthetic and labelled.
 
-Tools: `check-change-risk`, `find-related-incidents`, `add-guard-checks`, `setup-demo`.
+Tools: `check-change-risk`, `find-related-incidents`, `add-guard-checks`, `get-incident-details`, `save-postmortem`, `setup-demo`.
 
 ## How it works
 
@@ -34,6 +35,7 @@ Postmortems live in Confluence as normal pages, so the memory stays readable and
 2. **Create the demo data.** In **Rovo chat**, pick the **Never Again** agent and send `Set up the Never Again demo workspace`, then confirm.
 3. **Open a demo ticket.** In Jira, open the ticket "Add non-null currency_code column to ledger_entries", click **Apps → Never Again**, then **Add guard checks**.
 4. **Ask Rovo:** `Is this change risky: fix a typo on the checkout button label`. It should say that no past incident is relevant.
+5. **Close the loop.** Ask Rovo `Turn the "INCIDENT: Receipts delayed 6 hours after Kafka partition count change" ticket into a Never Again postmortem`, then confirm the draft. Then open "Increase partitions on the invoices Kafka topic": the new postmortem now appears in its panel.
 
 ### Connect an AI coding agent over MCP
 
