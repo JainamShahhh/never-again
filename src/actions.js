@@ -81,7 +81,7 @@ async function readIssue(issueKey) {
     title: fields.summary,
     description: adfToText(fields.description),
     services: (fields.components || []).map(c => c.name.toLowerCase())
-      .concat((fields.labels || []).map(l => l.toLowerCase()))
+      .concat((fields.labels || []).map(l => l.toLowerCase()).filter(l => !l.startsWith('never-again-') && l !== 'incident'))
   };
 }
 

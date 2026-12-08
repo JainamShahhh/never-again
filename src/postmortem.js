@@ -9,6 +9,9 @@ import { ensureSpace, upsertPage, toStorage, listPostmortemPages } from './confl
 const adfToText = (n) => !n ? '' : typeof n === 'string' ? n : n.type === 'text' ? (n.text || '')
   : (n.content || []).map(adfToText).join(n.type === 'paragraph' ? '\n' : ' ');
 
+// Labels Never Again itself adds; never treat them as service names.
+const OWN_LABELS = new Set(['never-again-demo', 'never-again-guarded', 'never-again-alerted', 'incident']);
+
 const list = (v) => String(v || '').split(/[;\n,]+/).map(s => s.trim()).filter(Boolean);
 
 /** Rovo action: return an incident ticket's text so the agent can draft a postmortem. */
@@ -22,7 +25,7 @@ export async function getIncidentDetails(payload) {
     issueKey: key,
     summary: f.summary,
     description: adfToText(f.description),
-    services: [...(f.components || []).map(c => c.name), ...(f.labels || [])],
+    services: [...(f.components || []).map(c => c.name), ...(f.labels || [])].filter(l => !OWN_LABELS.has(String(l).toLowerCase())),
     date: (f.resolutiondate || f.created || '').slice(0, 10),
     comments: (f.comment?.comments || []).map(c => adfToText(c.body)).slice(-15),
     allowedChangeTypes: Object.keys(CHANGE_TYPES),
@@ -46,7 +49,7 @@ export async function savePostmortem(payload) {
   const pm = {
     id: `PM#${next}`, title: String(payload.title).trim(),
     date: payload?.date || new Date().toISOString().slice(0, 10),
-    services: list(payload?.services).map(s => s.toLowerCase()), tags,
+    services: list(payload?.services).map(s => s.toLowerCase()).filter(s => !OWN_LABELS.has(s)), tags,
     trigger: whatChanged, rootCause: String(payload?.rootCause || '').trim() || 'Not recorded.', lessons,
     kind: /near/i.test(String(payload?.kind || '')) ? 'near-miss' : 'incident',
     source: String(payload?.source || '').trim()
