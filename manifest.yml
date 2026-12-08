@@ -22,16 +22,24 @@ modules:
         call add-guard-checks when the user agrees.
 
         For open questions about past failures, use find-related-incidents.
+
+        When the user asks to turn an incident into a postmortem, call get-incident-details,
+        draft the postmortem from it (title, what changed, root cause, 1-3 lessons written as
+        concrete checks for future changes, services, change types from the allowed list),
+        show the draft, and call save-postmortem only after the user confirms.
       conversationStarters:
         - Is this issue risky given our past incidents?
         - What went wrong with cache changes before?
         - Add guard checks to this issue
         - Set up the Never Again demo workspace
+        - Turn this incident into a Never Again postmortem
       actions:
         - check-change-risk
         - find-related-incidents
         - add-guard-checks
         - setup-demo
+        - get-incident-details
+        - save-postmortem
       skills:
         - never-again-skill
   action:
@@ -100,6 +108,65 @@ modules:
       description: Creates the Never Again demo space in Confluence with synthetic postmortem
         pages, so the app can be tried on any site. Use when the user asks to set up or load
         the demo workspace.
+    - key: get-incident-details
+      name: Get incident details
+      function: get-incident-fn
+      actionVerb: GET
+      description: Reads a resolved incident ticket (summary, description, comments, services)
+        so a postmortem can be drafted from it. Also returns the allowed change types.
+      inputs:
+        issueKey:
+          title: Incident issue key
+          type: string
+          required: true
+          description: The Jira issue key of the incident, for example MOBL-70
+    - key: save-postmortem
+      name: Save postmortem
+      function: save-postmortem-fn
+      actionVerb: CREATE
+      description: Saves a postmortem in the Never Again space so future changes are checked
+        against it, and links it from the incident ticket. Only use after the user confirms the draft.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short incident title, for example "Receipts delayed after Kafka partition change"
+        whatChanged:
+          title: What changed
+          type: string
+          required: true
+          description: The change that triggered the incident
+        rootCause:
+          title: Root cause
+          type: string
+          required: false
+          description: Why the change caused the incident
+        lessons:
+          title: Lessons
+          type: string
+          required: true
+          description: 1-3 lessons separated by semicolons, each a concrete check for future changes
+        services:
+          title: Services
+          type: string
+          required: false
+          description: Comma-separated services involved
+        changeTypes:
+          title: Change types
+          type: string
+          required: false
+          description: Comma-separated change types from the allowed list returned by get-incident-details
+        date:
+          title: Date
+          type: string
+          required: false
+          description: Incident date, YYYY-MM-DD
+        issueKey:
+          title: Incident issue key
+          type: string
+          required: false
+          description: The incident ticket to link the postmortem from
   rovo:skill:
     - key: never-again-skill
       source:
@@ -109,6 +176,8 @@ modules:
           - check-change-risk
           - find-related-incidents
           - add-guard-checks
+          - get-incident-details
+          - save-postmortem
   rovo:mcp:
     - key: never-again-mcp
       name: Never Again MCP
@@ -116,6 +185,8 @@ modules:
         - check-change-risk
         - find-related-incidents
         - add-guard-checks
+        - get-incident-details
+        - save-postmortem
   jira:issuePanel:
     - key: never-again-panel
       resource: panel
@@ -133,6 +204,10 @@ modules:
       handler: actions.findRelatedIncidents
     - key: add-guard-checks-fn
       handler: actions.addGuardChecks
+    - key: get-incident-fn
+      handler: postmortem.getIncidentDetails
+    - key: save-postmortem-fn
+      handler: postmortem.savePostmortem
     - key: setup-demo-fn
       handler: actions.setupDemo
     - key: graph-echo-fn

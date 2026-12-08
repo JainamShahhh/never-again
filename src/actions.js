@@ -18,7 +18,9 @@ const DEMO_TICKETS = [
   ['Increase card authorization retries to reduce declines', 'Retry soft declines up to 4 times immediately at the provider.', ['payments-gateway']],
   ['Cache account balance reads for 5 minutes', 'Add a Redis cache in front of balance lookups to reduce DB load.', ['ledger-service']],
   ['Turn on express checkout toggle for all markets', 'Flip the feature toggle on globally now that QA passed in the US.', ['checkout-api']],
-  ['Fix typo on checkout button label', "Change 'Proceed to pay' to 'Continue to payment'.", ['web-frontend']]
+  ['Fix typo on checkout button label', "Change 'Proceed to pay' to 'Continue to payment'.", ['web-frontend']],
+  ['INCIDENT: Receipts delayed 6 hours after Kafka partition count change', 'Resolved. We raised the receipts topic from 6 to 24 partitions to speed up consumers. Kafka rebalanced and the receipt consumers re-read old partitions, sending duplicate receipts, then fell 6 hours behind. Fix: reset consumer offsets per partition and throttle replays. Partition changes on consumer topics must be planned with offset handling and a backlog alert.', ['notifications', 'incident']],
+  ['Increase partitions on the invoices Kafka topic', 'Raise the invoices topic from 8 to 32 partitions so the invoice consumers scale.', ['notifications']]
 ];
 
 async function demoProject() {
@@ -32,7 +34,10 @@ async function createDemoTickets() {
   if (!project) return 'no software project found for demo tickets';
   const meta = await (await client().requestJira(route`/rest/api/3/issue/createmeta/${project.key}/issuetypes`)).json();
   const type = (meta.issueTypes || []).find(t => /task/i.test(t.name) && !t.subtask) || (meta.issueTypes || []).find(t => !t.subtask);
-  const keys = await Promise.all(DEMO_TICKETS.map(async ([summary, text, labels]) => {
+  // Skip demo tickets that already exist, so re-running setup is safe.
+  const found = await client().requestJira(route`/rest/api/3/search/jql?jql=${'labels = never-again-demo'}&fields=summary&maxResults=100`);
+  const have = new Set(found.ok ? ((await found.json()).issues || []).map(i => i.fields.summary) : []);
+  const keys = await Promise.all(DEMO_TICKETS.filter(([summary]) => !have.has(summary)).map(async ([summary, text, labels]) => {
     const res = await client().requestJira(route`/rest/api/3/issue`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields: { project: { key: project.key }, issuetype: { id: type.id }, summary, labels: [...labels, 'never-again-demo'],
@@ -40,7 +45,7 @@ async function createDemoTickets() {
     });
     return res.ok ? (await res.json()).key : null;
   }));
-  return `${keys.filter(Boolean).length} demo tickets in ${project.key} (${keys.filter(Boolean).join(', ')})`;
+  return `${keys.filter(Boolean).length} new demo tickets in ${project.key} (${keys.filter(Boolean).join(', ') || 'all already existed'})`;
 }
 
 /** Rovo action: create the demo workspace (runbooks, linked postmortems, Jira tickets). All data is synthetic. */

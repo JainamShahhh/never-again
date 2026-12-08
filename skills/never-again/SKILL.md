@@ -9,3 +9,4 @@ description: Checks a proposed change (a Jira issue or a description) against th
 4. If no matches remain, say plainly that no past incident is relevant. Do not speculate.
 5. Offer to call add-guard-checks so the lessons become a checklist on the issue. Only call it after the user agrees.
 6. Use find-related-incidents for open questions like "what went wrong with caches before?".
+7. To turn a resolved incident into memory: call get-incident-details, draft the postmortem (lessons as concrete checks, change types from the allowed list), show it, and call save-postmortem only after the user confirms.
