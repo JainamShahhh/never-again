@@ -65,4 +65,4 @@ The full steps are in the README under "Try it in 5 minutes" and "Connect an AI 
 
 **Install link:** {{INSTALL_LINK}}
 
-**Repository:** {{REPO_LINK}}
+**Repository:** https://github.com/JainamShahhh/never-again
