@@ -59,6 +59,7 @@ We built the engine with a dev set and a test set, then checked it on **blind se
 | Blind set 1 | False alarms on negation ("no index changes"), on adding an API field (versus removing one), and on patch version bumps | 5/5 risky caught, **2/5** safe left alone. We fixed all three causes in general form |
 | Blind set 2 | Keyword rules can't read "the schedule is unchanged" | 6/6 caught, **0/6** safe. We added agent verification |
 | Blind set 3 | Engine plus agent verification | 5/6 caught, **6/6** safe left alone |
+| Current engine (re-run, post-hoc) | Ranking fix, light stemming, NOT NULL bug fixed | **6/6** caught, **6/6** safe left alone with verification (1/6 safe with the engine alone, by design) |
 
 The one miss in round 3 was a bug, which we disclose: the negation handling also removed the SQL term "NOT NULL". We fixed only that bug; the case is reported separately because the fix came after scoring. All sets are small and synthetic, so treat these as sanity checks, not benchmarks.
 

@@ -48,3 +48,14 @@ The verifier was a separate model given only the changes and the candidates, nev
 - The one miss ("Adds a NOT NULL constraint... single online ALTER") was a bug, not a scoring miss: the negation handling also deleted the SQL term "NOT NULL". We fixed that bug only; after the fix the engine returns PM#101 and PM#113 for it. This number is post-hoc, so it's reported separately.
 - The verifier kept exactly the right incident for every risky change it received and dropped every false alarm.
 - Raw verifier output: `eval/blind3_verifier_kept.json`.
+
+## Current engine on blind set 3 (re-run 2026-12-08; post-hoc, so not blind for the engine)
+
+After the panel review we changed the ranking so that incidents with several change-type tags are no longer penalized, and added light stemming. Those changes came from a ranking problem on screen, not from blind set 3. A fresh verifier (it never saw the labels) checked the current engine's candidates.
+
+| | Risky caught | Safe left alone |
+|---|---|---|
+| Engine only | 6/6 | 1/6 |
+| Engine + agent verification | **6/6** | **6/6** |
+
+The engine is tuned for recall (never miss), and verification removes the false alarms. Raw verifier output: `eval/blind3_verifier_kept_v2.json`.
